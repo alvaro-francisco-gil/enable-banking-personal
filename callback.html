@@ -20,10 +20,12 @@ const msg = document.getElementById('msg'), code = document.getElementById('code
 if (q.get('error')) {
   msg.textContent = 'The bank did not approve access: ' + (q.get('error_description') || q.get('error'));
 } else if (q.get('code')) {
-  msg.textContent = 'Approved. Copy this one-time code:';
-  code.textContent = q.get('code');
+  msg.textContent = 'Approved. Press Copy code, then tell your agent it is done:';
+  // The state proves which request this approval answers.
+  const answer = `${q.get('state') || ''} ${q.get('code')}`;
+  code.textContent = answer;
   code.hidden = copy.hidden = false;
-  copy.onclick = async () => { await navigator.clipboard.writeText(q.get('code')); copy.textContent = 'Copied'; };
+  copy.onclick = async () => { await navigator.clipboard.writeText(answer); copy.textContent = 'Copied'; };
 }
 history.replaceState(null, '', location.pathname);
 </script>
