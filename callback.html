@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Bank approval</title>
+<style>body{font:17px/1.55 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1rem;color:#222;background:#fff}code{display:block;padding:1rem;background:#f2f2f2;word-break:break-all;user-select:all}button{font:inherit;padding:.5rem 1rem}</style>
+</head>
+<body>
+<h1>Bank approval</h1>
+<p id="msg">Nothing to show. This page is only used right after approving access at the bank.</p>
+<code id="code" hidden></code>
+<p><button id="copy" hidden>Copy code</button></p>
+<script>
+// Shows the one-time code in this browser only: no request is made with it.
+const q = new URLSearchParams(location.search);
+const msg = document.getElementById('msg'), code = document.getElementById('code'), copy = document.getElementById('copy');
+if (q.get('error')) {
+  msg.textContent = 'The bank did not approve access: ' + (q.get('error_description') || q.get('error'));
+} else if (q.get('code')) {
+  msg.textContent = 'Approved. Copy this one-time code:';
+  code.textContent = q.get('code');
+  code.hidden = copy.hidden = false;
+  copy.onclick = async () => { await navigator.clipboard.writeText(q.get('code')); copy.textContent = 'Copied'; };
+}
+history.replaceState(null, '', location.pathname);
+</script>
+</body>
+</html>
